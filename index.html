@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LOST3N ACTIVITY</title>
+    <style>
+        body { background: #1e1e2e; color: white; font-family: Arial; padding: 20px; }
+        input, button { padding: 10px; margin: 5px; border-radius: 8px; border: none; }
+        input { width: 80%; background: #313244; color: white; }
+        button { background: #89b4fa; color: #1e1e2e; cursor: pointer; }
+        #log { margin-top: 20px; background: #313244; padding: 10px; border-radius: 8px; max-height: 300px; overflow-y: auto; }
+        .msg { padding: 4px 0; border-bottom: 1px solid #45475a; }
+    </style>
+</head>
+<body>
+    <h1>LOST3N ACTIVITY</h1>
+    <input type="text" id="channelId" placeholder="ID Canale o Utente DM">
+    <input type="text" id="message" placeholder="Messaggio">
+    <button onclick="sendMessage()">INVIA</button>
+    <button onclick="spamMessage()">SPAM (10x)</button>
+    <button onclick="raidMessage()">RAID (20x)</button>
+    <div id="log"><div class="msg">Pronto...</div></div>
+
+    <script>
+        const TOKEN = "MTUzNTc4NjY3ODEwNTU0MjY4OQ.GDRMhL.5km-CSWKYL6F6Nwr7iRurVBmtUUDPYA-HmWNh8";
+        let lastMsg = "";
+
+        async function discordRequest(endpoint, method = "GET", body = null) {
+            const headers = {
+                "Authorization": `Bot ${TOKEN}`,
+                "Content-Type": "application/json"
+            };
+            const options = { method, headers };
+            if (body) options.body = JSON.stringify(body);
+            const res = await fetch(`https://discord.com/api/v10${endpoint}`, options);
+            return res.json();
+        }
+
+        function addLog(text) {
+            const log = document.getElementById('log');
+            const div = document.createElement('div');
+            div.className = 'msg';
+            div.textContent = text;
+            log.appendChild(div);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const channelId = document.getElementById('channelId').value.trim();
+            const content = document.getElementById('message').value.trim();
+            if (!channelId || !content) { addLog("ERRORE: Inserisci ID e messaggio"); return; }
+            try {
+                const data = await discordRequest(`/channels/${channelId}/messages`, "POST", { content });
+                if (data.id) {
+                    addLog(`✅ Inviato: ${content}`);
+                    lastMsg = content;
+                } else {
+                    addLog(`❌ Errore: ${JSON.stringify(data)}`);
+                }
+            } catch(e) { addLog(`❌ Errore: ${e}`); }
+        }
+
+        async function spamMessage() {
+            const channelId = document.getElementById('channelId').value.trim();
+            const content = document.getElementById('message').value.trim() || "LOST3N SPAM";
+            if (!channelId) { addLog("ERRORE: Inserisci ID canale"); return; }
+            for (let i = 0; i < 10; i++) {
+                try {
+                    await discordRequest(`/channels/${channelId}/messages`, "POST", { content: `${content} #${i+1}` });
+                    addLog(`✅ Spam #${i+1}`);
+                    await new Promise(r => setTimeout(r, 500));
+                } catch(e) { addLog(`❌ Errore spam #${i+1}`); }
+            }
+        }
+
+        async function raidMessage() {
+            const channelId = document.getElementById('channelId').value.trim();
+            const msgs = ["LOST3N WAS HERE", "RAID BY LOST3N", "JOIN LOST3N", "DESTROYED BY LOST3N"];
+            if (!channelId) { addLog("ERRORE: Inserisci ID canale"); return; }
+            for (let i = 0; i < 20; i++) {
+                try {
+                    const msg = msgs[Math.floor(Math.random() * msgs.length)];
+                    await discordRequest(`/channels/${channelId}/messages`, "POST", { content: `${msg} #${i+1}` });
+                    addLog(`✅ Raid #${i+1}`);
+                    await new Promise(r => setTimeout(r, 300));
+                } catch(e) { addLog(`❌ Errore raid #${i+1}`); }
+            }
+        }
+    </script>
+</body>
+</html>
